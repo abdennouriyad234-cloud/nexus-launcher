@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a10">
+<title>NEXUS Launcher</title>
+<meta name="claude:search" content="Maquette de launcher mobile sombre appelée NEXUS. On y règle les couleurs, le fond d’écran, la grille d’icônes et le mode concentration. Les réglages sont sauvegardés dans le navigateur. Ressemble à un écran d’accueil Android personnalisable.">
+<style>
+:root{--accent:#9585ff;--bg:#090a10;--panel:rgba(22,23,33,.78);--icon:62px;--cols:4;--blur:18px;--radius:22px;--text:#f4f3ff}
+*{box-sizing:border-box}body{margin:0;color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);min-height:100vh;overflow-x:hidden}
+.wall{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 75% 15%,#35305d 0,transparent 38%),radial-gradient(ellipse at 20% 85%,#20283e 0,transparent 42%),linear-gradient(145deg,#08090e,#151522 55%,#08090e);background-size:cover;background-position:center}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:-1}
+.status{display:flex;justify-content:space-between;padding:14px 22px 4px;font-size:12px;letter-spacing:.3px}
+.top{padding:18px 22px 8px}.date{font-size:13px;color:#c5c2d6}.clock{font-size:54px;font-weight:300;letter-spacing:-3px;margin-top:3px}.brand{font-size:12px;letter-spacing:5px;color:#c5c0ff;margin-top:4px}
+.widgetrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 18px}
+.widget{background:var(--panel);backdrop-filter:blur(var(--blur));border:1px solid #ffffff12;border-radius:var(--radius);padding:15px;min-height:94px;box-shadow:0 12px 35px #0003}
+.wtitle{font-size:11px;color:#b8b5c9}.wbig{font-size:25px;margin-top:7px}.music{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:76px}.cover{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,#514a86,#171a2a);display:grid;place-items:center;font-size:20px}.track{flex:1}.track b{font-size:13px}.track small{display:block;color:#aaa7bc;margin-top:3px}.play{color:var(--accent);font-size:20px}
+.apps{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:20px 8px;padding:22px 16px 110px}
+.app{border:0;background:none;color:var(--text);display:flex;align-items:center;flex-direction:column;gap:7px;font:inherit;min-width:0}
+.appicon{width:var(--icon);height:var(--icon);border-radius:calc(var(--icon)*.29);display:grid;place-items:center;font-size:calc(var(--icon)*.43);background:linear-gradient(145deg,#292a3b,#11121c);box-shadow:inset 0 1px 1px #ffffff30,0 8px 18px #0005;border:1px solid #ffffff15}
+.app:nth-child(4n+1) .appicon{background:linear-gradient(145deg,#344d67,#172638)}.app:nth-child(4n+2) .appicon{background:linear-gradient(145deg,#514b82,#211d3c)}.app:nth-child(4n+3) .appicon{background:linear-gradient(145deg,#365d65,#172c34)}
+.label{font-size:11px;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dock{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:16px;right:16px;padding:12px 10px;background:rgba(25,25,37,.72);backdrop-filter:blur(var(--blur));border:1px solid #ffffff20;border-radius:27px;display:flex;justify-content:space-around;box-shadow:0 12px 40px #0008}
+.dock .appicon{width:50px;height:50px}.dock .label{display:none}
+.edit{position:fixed;right:18px;top:52px;border:1px solid #ffffff24;background:#211f31;color:white;border-radius:30px;padding:10px 14px;font-weight:600}
+.sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:5}.sheet.open{display:flex}.panel{width:100%;max-height:88vh;overflow:auto;background:#11121b;border:1px solid #ffffff20;border-radius:28px 28px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px #0009}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.panel h2{font-size:20px;margin:0}.close{background:#292a39;color:white;border:0;border-radius:50%;width:34px;height:34px;font-size:20px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tab{border:1px solid #ffffff18;background:#1c1d29;color:#c9c6d8;padding:9px 13px;border-radius:20px;white-space:nowrap}.tab.active{background:#51458b;color:white;border-color:#8272db}
+.section{display:none}.section.active{display:block}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff12}.row label{font-size:13px}.row input[type=range]{width:46%;accent-color:var(--accent)}.row select,.row input[type=text]{background:#252637;color:white;border:1px solid #ffffff20;border-radius:10px;padding:9px;max-width:52%}
+.colors{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff50}
+.action{background:#6556a9;color:white;border:0;border-radius:13px;padding:11px 14px;font-weight:600}.hint{font-size:11px;color:#aaa7bc;line-height:1.5}.toggle{accent-color:var(--accent);width:19px;height:19px}
+.appicon svg{width:52%;height:52%;stroke:#e9e8f2;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.noir .app .appicon{background:linear-gradient(145deg,#17171d,#000);border-color:#ffffff1f}
+#wallInput{display:none}
+</style></head>
+<body>
+<div class="wall" id="wall"></div><div class="shade"></div>
+<div class="status"><span>21:47</span><span>◈ ▴ ▰ 87%</span></div>
+<button class="edit" onclick="openPanel()">✦ Personnaliser</button>
+<button class="edit" style="right:auto;left:18px" onclick="openQuick()">☷ Contrôle</button>
+<div id="quick" class="sheet" onclick="if(event.target===this)closeQuick()"><div class="panel">
+ <div class="panelhead"><h2>Centre de contrôle</h2><button class="close" onclick="closeQuick()">×</button></div>
+ <div class="widgetrow" style="padding:0">
+  <button class="widget" onclick="this.classList.toggle('active');this.style.borderColor=this.classList.contains('active')?'var(--accent)':''">✈️<br>Mode avion</button>
+  <button class="widget" onclick="this.classList.toggle('active');this.style.borderColor=this.classList.contains('active')?'var(--accent)':''">📶<br>Wi-Fi</button>
+  <button class="widget" onclick="this.classList.toggle('active');this.style.borderColor=this.classList.contains('active')?'var(--accent)':''">🔵<br>Bluetooth</button>
+  <button class="widget" onclick="this.classList.toggle('active');this.style.borderColor=this.classList.contains('active')?'var(--accent)':''">🌙<br>Ne pas déranger</button>
+ </div>
+ <div class="row"><label>☀️ Luminosité</label><input type="range" min="20" max="100" value="85"></div>
+ <div class="row"><label>🔊 Volume</label><input type="range" min="0" max="100" value="65"></div>
+ <p class="hint">Commandes de démonstration. Les vrais réglages Wi-Fi, Bluetooth et luminosité nécessitent une application Android avec les autorisations adaptées.</p>
+ </div></div>
+<header class="top"><div class="date" id="date">SAMEDI · 20 DÉCEMBRE</div><div class="clock" id="clock">21:47</div><div class="brand">N E X U S</div>
+<div style="display:flex;gap:8px;margin-top:18px">
+ <input id="searchBox" type="search" placeholder="⌕  Rechercher une application..." oninput="searchApps(this.value)" style="width:100%;padding:13px 15px;border-radius:16px;border:1px solid #ffffff20;background:#171824cc;color:white;outline:none">
+</div></header>
+<section class="widgetrow" id="widgets">
+ <div class="widget" id="wx" onclick="askWeather()" style="cursor:pointer"><div class="wtitle">MÉTÉO</div><div class="wbig">☁️ 7°</div><div class="wtitle">Nuageux</div></div>
+ <div class="widget"><div class="wtitle">DATE</div><div class="wbig" id="daynum">20</div><div class="wtitle">Décembre</div></div>
+ <div class="widget music"><div class="cover">♫</div><div class="track"><b>En lecture</b><small>Ta musique apparaîtra ici</small></div><div class="play">Ⅱ　›</div></div>
+</section>
+<main class="apps" id="apps"></main>
+<nav class="dock" id="dock"></nav>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closePanel()"><div class="panel">
+ <div class="panelhead"><h2>Personnaliser NEXUS</h2><button class="close" onclick="closePanel()">×</button></div>
+ <div class="tabs">
+  <button class="tab active" data-tab="look">Apparence</button><button class="tab" data-tab="layout">Disposition</button><button class="tab" data-tab="widgetsTab">Widgets</button><button class="tab" data-tab="icons">Icônes</button><button class="tab" data-tab="focus">Focus</button><button class="tab" data-tab="lockTab">Verrou</button><button class="tab" data-tab="other">Autres</button>
+ </div>
+ <div class="section active" id="look">
+  <div class="row"><label>Couleur d'accent</label><div class="colors"><button class="swatch" style="background:#9585ff" onclick="setAccent('#9585ff')"></button><button class="swatch" style="background:#65c7ff" onclick="setAccent('#65c7ff')"></button><button class="swatch" style="background:#65d6a1" onclick="setAccent('#65d6a1')"></button><button class="swatch" style="background:#ff8db8" onclick="setAccent('#ff8db8')"></button><button class="swatch" style="background:#ffb86b" onclick="setAccent('#ffb86b')"></button><button class="swatch" style="background:#fff" onclick="setAccent('#ffffff')"></button></div></div>
+  <div class="row"><label>Fond d'écran</label><button class="action" onclick="document.getElementById('wallInput').click()">Choisir une image</button><input id="wallInput" type="file" accept="image/*" onchange="wallpaper(this)"></div>
+  <div class="row"><label>Opacité des widgets</label><input type="range" min="35" max="100" value="78" oninput="document.documentElement.style.setProperty('--panel',`rgba(22,23,33,${this.value/100})`)"></div>
+  <div class="row"><label>Flou / effet verre</label><input type="range" min="0" max="30" value="18" oninput="document.documentElement.style.setProperty('--blur',this.value+'px')"></div>
+  <div class="row"><label>Arrondi des cartes</label><input type="range" min="8" max="32" value="22" oninput="document.documentElement.style.setProperty('--radius',this.value+'px')"></div>
+ </div>
+ <div class="section" id="layout">
+  <div class="row"><label>Colonnes d'applications</label><select onchange="document.documentElement.style.setProperty('--cols',this.value)"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+  <div class="row"><label>Taille des icônes</label><input type="range" min="42" max="82" value="62" oninput="document.documentElement.style.setProperty('--icon',this.value+'px')"></div>
+  <div class="row"><label>Afficher les noms</label><input class="toggle" type="checkbox" checked onchange="document.querySelectorAll('.label').forEach(x=>x.style.display=this.checked?'':'none')"></div>
+  <div class="row"><label>Afficher les widgets</label><input class="toggle" type="checkbox" checked onchange="document.getElementById('widgets').style.display=this.checked?'grid':'none'"></div>
+  <div class="row"><label>Afficher le dock</label><input class="toggle" type="checkbox" checked onchange="document.getElementById('dock').style.display=this.checked?'flex':'none'"></div>
+ </div>
+ <div class="section" id="widgetsTab">
+  <div class="row"><label>Widget météo</label><input type="checkbox" class="toggle" checked></div><div class="row"><label>Widget date et heure</label><input type="checkbox" class="toggle" checked></div><div class="row"><label>Widget musique</label><input type="checkbox" class="toggle" checked></div><div class="row"><label>Ville (météo)</label><input type="text" id="cityIn" placeholder="ex : Lyon" oninput="try{localStorage.setItem('nexus.city',this.value.trim())}catch(e){}"></div><div class="row"><label>Météo en direct</label><button class="action" onclick="closePanel();askWeather()">Actualiser</button></div><p class="hint">La météo est demandée à Claude avec une recherche web (ça demande ton accord la 1re fois). Touche la carte météo pour actualiser. Le widget musique reste une démo.</p>
+ </div>
+ <div class="section" id="icons">
+  <div class="row"><label>Style des icônes</label><select id="iconStyle" onchange="iconStyle(this.value)"><option value="noir" selected>Pack noir</option><option value="soft">NEXUS doux</option><option value="glass">Verre brillant</option><option value="flat">Minimaliste</option><option value="mono">Monochrome</option></select></div>
+  <div class="row"><label>Forme des icônes</label><select onchange="document.querySelectorAll('.appicon').forEach(x=>x.style.borderRadius=this.value)"><option value="18px">Arrondi</option><option value="50%">Rond</option><option value="12px">Carré doux</option></select></div>
+  <div class="row"><label>Fond des icônes</label><input class="toggle" type="checkbox" checked onchange="document.querySelectorAll('.appicon').forEach(x=>x.style.background=this.checked?'':'transparent')"></div>
+ </div>
+ <div class="section" id="focus">
+  <div class="widget" style="margin-bottom:14px">
+   <div class="wtitle">NEXUS FOCUS</div>
+   <div class="wbig">🌙 Mode concentration</div>
+   <div class="wtitle">Les notifications non autorisées sont mises en silencieux pendant ta session.</div>
+  </div>
+  <div class="row"><label>Activer le mode concentration</label><input id="focusToggle" type="checkbox" class="toggle" onchange="setFocus(this.checked)"></div>
+  <div class="row"><label>Vibration pour les notifications autorisées</label><input id="focusVibrate" type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>Durée</label><select id="focusDuration"><option>25 minutes</option><option>45 minutes</option><option>1 heure</option><option>2 heures</option><option>Jusqu'à désactivation</option></select></div>
+  <p class="wtitle" style="margin:18px 0 8px">Applications autorisées à notifier</p>
+  <div class="row"><label>📞 Téléphone</label><input type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>💬 Messages</label><input type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>📅 Agenda</label><input type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>✉️ Mail</label><input type="checkbox" class="toggle"></div>
+  <p class="hint">Dans cette maquette, les réglages sont une démonstration visuelle. Une vraie application Android devra demander les autorisations de notifications et de mode Ne pas déranger, avec une configuration visible dans les paramètres du téléphone.</p>
+ </div>
+ <div class="section" id="lockTab">
+  <div class="row"><label>Verrouiller au démarrage</label><input id="lkOn" type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>Code PIN (4 chiffres, vide = aucun)</label><input id="lkPin" type="text" inputmode="numeric" maxlength="4" placeholder="----" style="max-width:90px"></div>
+  <div class="row"><label>Style de l’horloge</label><select id="lkFont"><option value="fin">Fin</option><option value="normal">Normal</option><option value="gras">Gras</option><option value="mono">Mono</option></select></div>
+  <div class="row"><label>Taille de l’horloge</label><input id="lkSize" type="range" min="40" max="110" value="64"></div>
+  <div class="row"><label>Position</label><select id="lkPos"><option value="top">Haut</option><option value="center">Centre</option><option value="bottom">Bas</option></select></div>
+  <div class="row"><label>Couleur du texte</label><input id="lkColor" type="color" value="#f4f3ff"></div>
+  <div class="row"><label>Format 12 h</label><input id="lk12" type="checkbox" class="toggle"></div>
+  <div class="row"><label>Afficher les secondes</label><input id="lkSec" type="checkbox" class="toggle"></div>
+  <div class="row"><label>Afficher la date</label><input id="lkDate" type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>Message perso</label><input id="lkMsg" type="text" placeholder="ex : NEXUS"></div>
+  <div class="row"><label>Afficher la météo</label><input id="lkWx" type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>Raccourcis (Notes, IA)</label><input id="lkSh" type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>Fond</label><select id="lkBg"><option value="home">Comme l’accueil</option><option value="violet">Dégradé violet</option><option value="bleu">Dégradé bleu</option><option value="noir">Noir total</option><option value="img">Image perso</option></select></div>
+  <div class="row"><label>Image perso</label><button class="action" id="lkImgBtn">Choisir</button><input id="lkFile" type="file" accept="image/*" style="display:none"></div>
+  <div class="row"><label>Flou du fond</label><input id="lkBlur" type="range" min="0" max="30" value="0"></div>
+  <div class="row"><label>Assombrir le fond</label><input id="lkDim" type="range" min="0" max="80" value="25"></div>
+  <div class="row"><label>Aperçu</label><button class="action" onclick="showLock()">Prévisualiser</button></div>
+  <p class="hint">Le code PIN est juste visuel (il est stocké dans le navigateur), ce n’est pas une vraie sécurité. Glisse vers le haut ou touche l’écran pour déverrouiller.</p>
+ </div>
+ <div class="section" id="other"><div class="row"><label>Version</label><span>NEXUS bêta v0.1</span></div><div class="row"><label>Un bug ?</label><button class="action" onclick="bugReport(this)">Copier le rapport</button></div>
+  <div class="row"><label>Écran de verrouillage aperçu</label><button class="action" onclick="showLock()">Prévisualiser</button></div>
+  <div class="row"><label>Gestionnaire de stockage</label><button class="action" onclick="showStorage()">Ouvrir</button></div>
+  <div class="row"><label>État de la batterie</label><button class="action" onclick="showBattery()">Détails</button></div>
+  <div class="row"><label>Notifications de démonstration</label><button class="action" onclick="showNotifications()">Voir</button></div>
+  <div id="systemInfo" class="widget" style="margin-top:14px;display:none"></div>
+
+  <div class="row"><label>Mode sombre</label><input type="checkbox" class="toggle" checked></div>
+  <div class="row"><label>Animation d'ouverture</label><input type="checkbox" class="toggle" checked onchange="document.body.classList.toggle('noanim',!this.checked)"></div>
+  <div class="row"><label>Vibration au toucher</label><input type="checkbox" class="toggle"></div>
+  <div class="row"><label>Nom affiché</label><input type="text" value="NEXUS" onchange="document.querySelector('.brand').textContent=this.value.split('').join(' ')"></div>
+  <button class="action" style="margin-top:16px" onclick="resetAll()">Réinitialiser la personnalisation</button>
+  <p class="hint">Les réglages de cette maquette s'appliquent à l'aperçu. La sauvegarde permanente et les fonctions système seront ajoutées dans les prochaines versions.</p>
+ </div>
+</div></div>
+<script>
+const appData=[['☎️','Téléphone'],['💬','Messages'],['🌐','Navigateur'],['🖼️','Galerie'],['📷','Caméra'],['♫','Musique'],['📁','Fichiers'],['⚙️','Paramètres'],['🧭','Cartes'],['✉️','Mail'],['📅','Agenda'],['⏰','Horloge'],['✦','NEXUS AI'],['✧','NEXUS RIZZ'],['📝','Notes'],['🔒','Sécurité']];
+function makeApp(a){return `<button class="app" onclick="openApp('${a[1]}')"><span class="appicon" data-e="${a[0]}">${a[0]}</span><span class="label">${a[1]}</span></button>`}
+document.getElementById('apps').innerHTML=appData.map(makeApp).join('');
+document.getElementById('dock').innerHTML=[appData[0],appData[1],appData[12],appData[6]].map(makeApp).join('');
+const ICONS={'Téléphone':'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 005 5L15 12l5 2v3a2 2 0 01-2 2A15 15 0 014 5a2 2 0 012-2z"/>','Messages':'<path d="M4 5h16v11H9l-5 4z"/>','Navigateur':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>','Galerie':'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>','Caméra':'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>','Musique':'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>','Fichiers':'<path d="M3 6h7l2 2h9v11H3z"/>','Paramètres':'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>','Cartes':'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5L13.5 13.5 8.5 15.5 10.5 10.5z"/>','Mail':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>','Agenda':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','Horloge':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','NEXUS AI':'<path d="M12 3l2 6 6 3-6 3-2 6-2-6-6-3 6-3z"/>','NEXUS RIZZ':'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>','Notes':'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>','Sécurité':'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'};
+function openPanel(){document.getElementById('sheet').classList.add('open')}function closePanel(){document.getElementById('sheet').classList.remove('open')}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+iconStyle('noir');
+function setAccent(c){document.documentElement.style.setProperty('--accent',c)}
+function openQuick(){document.getElementById('quick').classList.add('open')}
+function closeQuick(){document.getElementById('quick').classList.remove('open')}
+function searchApps(q){
+ const term=q.toLocaleLowerCase('fr');
+ document.querySelectorAll('#apps .app').forEach(el=>{el.style.display=el.innerText.toLocaleLowerCase('fr').includes(term)?'':'none'});
+}
+function showInfo(title,body){
+ const box=document.getElementById('systemInfo');box.style.display='block';
+ box.innerHTML='<b>'+title+'</b><p class="hint">'+body+'</p>';
+}
+function showStorage(){showInfo('📁 Stockage (aperçu)','Espace utilisé : 42 Go sur 128 Go. Applications : 18 Go · Photos : 12 Go · Système : 12 Go. Valeurs fictives pour la maquette.')}
+function showBattery(){showInfo('🔋 Batterie (aperçu)','Niveau : 87% · État : bon · Économie d’énergie : désactivée. Ces informations ne proviennent pas réellement du téléphone.')}
+function showNotifications(){showInfo('🔔 Notifications','Aucune notification de démonstration. Une version Android devra utiliser les autorisations officielles de notification.')}
+function showLock(){showInfo('🔐 Écran de verrouillage','Aperçu : horloge, date, fond d’écran et raccourcis. Le verrouillage réel reste géré par Android.')}
+function wallpaper(input){const f=input.files[0];if(f){const u=URL.createObjectURL(f);document.getElementById('wall').style.backgroundImage=`linear-gradient(#0003,#0003),url("${u}")`;}}
+function iconStyle(v){document.body.classList.toggle('noir',v==='noir');document.querySelectorAll('.appicon').forEach(x=>{const l=x.nextElementSibling.textContent;x.innerHTML=v==='noir'&&ICONS[l]?'<svg viewBox="0 0 24 24">'+ICONS[l]+'</svg>':x.dataset.e;x.style.filter=v==='mono'?'grayscale(1)':v==='glass'?'brightness(1.25) saturate(1.3)':'none';x.style.boxShadow=v==='glass'?'inset 0 1px 12px #fff5,0 8px 22px #0007':v==='flat'?'none':'inset 0 1px 1px #ffffff30,0 8px 18px #0005'})}
+function setFocus(enabled){
+ const btn=document.getElementById('focusToggle');
+ btn.checked=enabled;
+ document.querySelector('.brand').textContent=enabled?'N E X U S · FOCUS':'N E X U S';
+ document.querySelector('.brand').style.color=enabled?'#a9a0ff':'#c5c0ff';
+ if(enabled){alert('Mode concentration activé dans l’aperçu. Les notifications réelles ne sont pas encore contrôlées par cette maquette.');}
+}
+function resetAll(){location.reload()}
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('date').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();document.getElementById('daynum').textContent=d.getDate()}tick();setInterval(tick,10000);
+</script><script>
+window.bugReport=b=>{const t='NEXUS bêta v0.1\n'+navigator.userAgent+'\nÉcran : '+innerWidth+'x'+innerHeight+'\nDécris le bug ici :\n';try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copié ✅'}).catch(()=>{b.textContent='Copie impossible'})}catch(e){b.textContent='Copie impossible'}};
+/* NEXUS : animations */
+(()=>{
+const st=document.createElement('style');
+st.textContent=`@keyframes pop{from{opacity:0;transform:scale(.6) translateY(14px)}to{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes appOpen{from{opacity:0;transform:scale(.92)}to{transform:none}}
+@keyframes lockOut{to{transform:translateY(-100%);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #9585ff55}50%{box-shadow:0 0 0 9px #9585ff00}}
+@keyframes drift{from{transform:scale(1.1) translate(-1.5%,-1%)}to{transform:scale(1.1) translate(1.5%,1%)}}
+.app{animation:pop .5s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--i,0)*35ms)}
+.appicon{transition:transform .15s ease,filter .2s}
+.app:active .appicon{transform:scale(.86)}
+#widgets .widget{animation:rise .55s ease both}
+#widgets .widget:nth-child(2){animation-delay:.08s}
+#widgets .widget:nth-child(3){animation-delay:.16s}
+.dock{animation:rise .6s .25s ease both}
+.wall{animation:drift 28s ease-in-out infinite alternate}
+#wx .wbig{animation:bob 3s ease-in-out infinite}
+.cover{animation:glow 2.4s ease-in-out infinite}
+.sheet.open{animation:fadeIn .2s ease}
+.sheet.open .panel{animation:slideUp .34s cubic-bezier(.2,.8,.2,1)}
+.appview.open{animation:appOpen .28s cubic-bezier(.2,.8,.2,1)}
+.b,.note{animation:rise .25s ease both}
+#lkc>*{animation:rise .7s ease both}
+#lkdate{animation-delay:.1s!important}
+#lkmsg{animation-delay:.18s!important}
+#lkwx{animation-delay:.26s!important}
+#lkhint{animation:bob 2.2s ease-in-out infinite}
+#lock.lkout{animation:lockOut .35s ease-in forwards}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.noanim *{animation:none!important;transition:none!important}`;
+document.head.appendChild(st);
+document.querySelectorAll('#apps .app,#dock .app').forEach((el,i)=>el.style.setProperty('--i',i%16));
+})();
+/* NEXUS : écran de verrouillage */
+(()=>{
+const $=id=>document.getElementById(id);
+const ok=fn=>{try{return fn()}catch(e){}};
+const st=document.createElement('style');
+st.textContent='#lock{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;color:#f4f3ff;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);overflow:hidden;touch-action:none}#lkbg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-2}#lkdim{position:absolute;inset:0;z-index:-1}#lkc{flex:1;display:flex;flex-direction:column;align-items:center;padding:70px 20px 20px;text-align:center}#lkclock{line-height:1}#lkdate{font-size:14px;letter-spacing:2px;margin-top:10px;opacity:.85}#lkmsg{margin-top:12px;letter-spacing:5px;font-size:12px;opacity:.9}#lkwx{margin-top:14px;font-size:15px;padding:8px 14px;border-radius:20px;background:#ffffff1a}#lksh{display:flex;justify-content:space-between;padding:0 34px}#lksh button{width:52px;height:52px;border-radius:50%;border:1px solid #ffffff30;background:#0006;color:#fff;font-size:22px}#lkhint{text-align:center;font-size:12px;opacity:.75;padding:18px 0 22px}#lkbeta{text-align:center;font-size:10px;letter-spacing:3px;opacity:.55}#lkpad{display:none;padding:0 40px 24px;text-align:center}#lkpad .dots{font-size:22px;letter-spacing:8px;height:34px}#lkpad .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}#lkpad .keys button{padding:14px 0;border-radius:16px;border:1px solid #ffffff25;background:#0007;color:#fff;font-size:20px}';
+document.head.appendChild(st);
+const L=document.createElement('div');L.id='lock';
+L.innerHTML='<div id="lkbg"></div><div id="lkdim"></div><div id="lkc"><div id="lkclock"></div><div id="lkdate"></div><div id="lkmsg"></div><div id="lkwx"></div></div><div id="lksh"><button data-a="Notes">📝</button><button data-a="NEXUS AI">🤖</button></div><div id="lkbeta">NEXUS BÊTA v0.1</div><div id="lkhint">Glisse vers le haut ou touche pour déverrouiller</div><div id="lkpad"><div class="dots" id="lkdots"></div><div class="keys" id="lkkeys"></div></div>';
+document.body.appendChild(L);
+const pad=n=>String(n).padStart(2,'0');
+const val=id=>{const e=$(id);return e?(e.type==='checkbox'?e.checked:e.value):''};
+let wall=ok(()=>localStorage.getItem('nexus.lockwall'))||'';
+const BG={violet:'radial-gradient(ellipse at 70% 10%,#5b47c9,transparent 55%),linear-gradient(160deg,#0b0a1a,#1d1840)',bleu:'radial-gradient(ellipse at 30% 10%,#2a6fb0,transparent 55%),linear-gradient(160deg,#050a14,#0d2340)',noir:'#000'};
+function tick(){
+ const d=new Date();let h=d.getHours(),suf='';
+ if(val('lk12')){suf=h>=12?' PM':' AM';h=h%12||12}
+ $('lkclock').textContent=pad(h)+':'+pad(d.getMinutes())+(val('lkSec')?':'+pad(d.getSeconds()):'')+suf;
+ $('lkdate').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+}
+function apply(){
+ const bg=$('lkbg'),b=val('lkBg');
+ if(b==='home'){const w=getComputedStyle($('wall'));bg.style.background='#090a10';bg.style.backgroundImage=w.backgroundImage;bg.style.backgroundSize='cover'}
+ else if(b==='img'&&wall){bg.style.background='url("'+wall+'") center/cover'}
+ else bg.style.background=BG[b]||BG.violet;
+ bg.style.filter='blur('+val('lkBlur')+'px)';bg.style.transform='scale(1.15)';
+ $('lkdim').style.background='rgba(0,0,0,'+(val('lkDim')/100)+')';
+ L.style.color=val('lkColor')||'#f4f3ff';
+ $('lkc').style.justifyContent={top:'flex-start',center:'center',bottom:'flex-end'}[val('lkPos')]||'flex-start';
+ const f=val('lkFont'),c=$('lkclock');
+ c.style.fontWeight={fin:200,normal:400,gras:800,mono:400}[f]||200;
+ c.style.fontFamily=f==='mono'?'ui-monospace,Menlo,monospace':'inherit';
+ c.style.fontSize=val('lkSize')+'px';c.style.letterSpacing=f==='mono'?'0':'-3px';
+ $('lkdate').style.display=val('lkDate')?'':'none';
+ const m=(val('lkMsg')||'').trim();$('lkmsg').textContent=m;$('lkmsg').style.display=m?'':'none';
+ const B=document.querySelector('#wx .wbig'),D=document.querySelector('#wx .wtitle:last-child');
+ const w=B?B.textContent+' · '+(D?D.textContent:''):'';
+ $('lkwx').textContent=w;$('lkwx').style.display=val('lkWx')&&!w.includes('--')?'':'none';
+ $('lksh').style.display=val('lkSh')?'flex':'none';
+ tick();
+}
+let iv=null,buf='',pending=null;
+const dots=()=>{$('lkdots').textContent='●'.repeat(buf.length)+'○'.repeat(4-buf.length)};
+function reset(){buf='';pending=null;$('lkpad').style.display='none';$('lkhint').style.display=''}
+function hide(){clearInterval(iv);if(document.body.classList.contains('noanim')){L.style.display='none';return}L.classList.add('lkout');setTimeout(()=>{L.style.display='none';L.classList.remove('lkout')},350)}
+function done(){const a=pending;reset();hide();if(a)setTimeout(()=>openApp(a),60)}
+function attempt(a){
+ pending=a||null;
+ if(!/^\d{4}$/.test((val('lkPin')||'').trim())){done();return}
+ buf='';dots();$('lkpad').style.display='block';$('lkhint').style.display='none';
+}
+function key(k){
+ if(k==='✕'){reset();return}
+ if(k==='⌫')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;
+ dots();
+ if(buf.length===4){if(buf===(val('lkPin')||'').trim())done();else{$('lkdots').textContent='Code incorrect';buf='';setTimeout(dots,700)}}
+}
+const kk=$('lkkeys');
+['1','2','3','4','5','6','7','8','9','⌫','0','✕'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>key(k);kk.appendChild(b)});
+let y0=null;
+[$('lkc'),$('lkhint')].forEach(e=>{
+ e.addEventListener('pointerdown',ev=>{y0=ev.clientY});
+ e.addEventListener('pointerup',ev=>{if(y0===null)return;const dy=y0-ev.clientY;y0=null;if(dy>50||Math.abs(dy)<8)attempt()});
+});
+$('lksh').onclick=e=>{const b=e.target.closest('button');if(b)attempt(b.dataset.a)};
+window.showLock=()=>{
+ ok(closePanel);ok(closeQuick);ok(()=>window.closeApp&&closeApp());
+ L.classList.remove('lkout');apply();reset();clearInterval(iv);iv=setInterval(tick,1000);L.style.display='flex';
+};
+document.querySelectorAll('#lockTab input,#lockTab select').forEach(e=>{e.addEventListener('input',apply);e.addEventListener('change',apply)});
+$('lkImgBtn').onclick=()=>$('lkFile').click();
+$('lkFile').onchange=()=>{
+ const f=$('lkFile').files[0];if(!f)return;
+ const img=new Image(),u=URL.createObjectURL(f);
+ img.onload=()=>{
+  const r=Math.min(1,1280/Math.max(img.width,img.height));
+  const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  wall=cv.toDataURL('image/jpeg',.82);ok(()=>localStorage.setItem('nexus.lockwall',wall));
+  const s=$('lkBg');s.value='img';s.dispatchEvent(new Event('change',{bubbles:true}));
+  URL.revokeObjectURL(u);
+ };
+ img.src=u;
+};
+apply();
+window.addEventListener('load',()=>{if($('lkOn').checked)window.showLock()});
+})();
+/* NEXUS : météo */
+(()=>{
+const ok=fn=>{try{return fn()}catch(e){}};
+const T=document.querySelector('#wx .wtitle'),B=document.querySelector('#wx .wbig'),D=document.querySelector('#wx .wtitle:last-child');
+const E={clear:'☀️',partly:'⛅',cloudy:'☁️',fog:'🌫️',drizzle:'🌦️',rain:'🌧️',thunder:'⛈️',snow:'❄️',wind:'💨'};
+const icon=c=>{if(c==='clear'){const h=new Date().getHours();return h>=21||h<7?'🌙':'☀️'}return E[c]||'🌡️'};
+const show=w=>{B.textContent=icon(w.code)+' '+Math.round(w.temp)+'°';D.textContent=w.cond;T.textContent='MÉTÉO · '+w.city.toUpperCase()};
+const cache=()=>ok(()=>JSON.parse(localStorage.getItem('nexus.wx')));
+const c0=cache();
+if(c0&&c0.city&&typeof c0.temp==='number')show(c0);else{B.textContent='🌡️ --°';D.textContent='Touche pour choisir ta ville'}
+const ci=document.getElementById('cityIn');if(ci)ci.value=ok(()=>localStorage.getItem('nexus.city'))||'';
+let busy=false;
+window.askWeather=async()=>{
+ const city=(ok(()=>localStorage.getItem('nexus.city'))||'').trim().slice(0,60);
+ if(!city){openPanel();document.querySelector('[data-tab=widgetsTab]').click();return}
+ if(busy)return;busy=true;D.textContent='Chargement…';
+ try{
+  const sample=await claude.use('sample');
+  if(!sample)throw new Error('no sample');
+  const w=await sample.json('Donne la météo actuelle à '+city+' (cherche sur le web). Réponds UNIQUEMENT avec un JSON de la forme {"temp":nombre en °C,"cond":"description courte en français","code":"clear|partly|cloudy|fog|drizzle|rain|thunder|snow|wind"} sans autre texte.',{webSearch:true});
+  if(!w||typeof w.temp!=='number')throw new Error('bad');
+  w.city=city;w.cond=String(w.cond||'').slice(0,40);w.code=String(w.code||'');
+  ok(()=>localStorage.setItem('nexus.wx',JSON.stringify(w)));show(w);
+ }catch(e){const c=cache();if(c&&c.city)show(c);else D.textContent='Météo indispo, retouche';}
+ finally{busy=false}
+};
+})();
+/* NEXUS : mini-apps */
+(()=>{
+const ok=fn=>{try{return fn()}catch(e){}};
+const $=id=>document.getElementById(id);
+const st=document.createElement('style');
+st.textContent=`.appview{position:fixed;inset:0;z-index:8;background:#090a10;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}.appview.open{display:flex}.avbar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #ffffff14}.avbar button{background:#292a39;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:18px}.avbar b{font-size:17px}.avbody{flex:1;overflow:auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}.avbody textarea{width:100%;min-height:90px;resize:vertical;background:#171824;color:#fff;border:1px solid #ffffff20;border-radius:14px;padding:12px;font:inherit}.big{font-size:56px;font-weight:300;letter-spacing:-2px;text-align:center;margin:26px 0}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.cal span{padding:10px 0;border-radius:12px;font-size:14px}.cal .h{font-size:11px;color:#aaa7bc}.cal .t{background:var(--accent);color:#000;font-weight:700}.note{background:#171824;border:1px solid #ffffff14;border-radius:14px;padding:12px;margin-top:10px;white-space:pre-wrap;display:flex;justify-content:space-between;gap:10px}.note button{background:none;border:0;color:#ff8d9b;font-size:16px}`;
+document.head.appendChild(st);
+const v=document.createElement('div');v.className='appview';
+v.innerHTML='<div class="avbar"><button onclick="closeApp()">‹</button><b id="avt"></b></div><div class="avbody" id="avb"></div>';
+document.body.appendChild(v);
+let timer=null;
+window.closeApp=()=>{v.classList.remove('open');clearInterval(timer)};
+const NK='nexus.notes.v1';
+const getN=()=>ok(()=>JSON.parse(localStorage.getItem(NK)))||[];
+const setN=a=>ok(()=>localStorage.setItem(NK,JSON.stringify(a)));
+function notes(){
+ $('avb').innerHTML='<textarea id="nt" placeholder="Écris ta note..."></textarea><button class="action" style="margin-top:10px" id="nadd">Ajouter</button><div id="nl"></div>';
+ const draw=()=>{const a=getN();
+  $('nl').innerHTML=a.length?a.map((t,i)=>'<div class="note"><span></span><button data-i="'+i+'">✕</button></div>').join(''):'<p class="hint">Aucune note pour l’instant.</p>';
+  $('nl').querySelectorAll('.note').forEach((el,i)=>{el.firstChild.textContent=a[i]});
+  $('nl').querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=getN();a.splice(+b.dataset.i,1);setN(a);draw()})};
+ $('nadd').onclick=()=>{const t=$('nt').value.trim();if(!t)return;const a=getN();a.unshift(t);setN(a);$('nt').value='';draw()};
+ draw();
+}
+function horloge(){
+ $('avb').innerHTML='<div class="big" id="hc"></div><div class="wtitle" style="text-align:center">CHRONO</div><div class="big" id="ch">00:00.0</div><div style="display:flex;gap:10px;justify-content:center"><button class="action" id="cs">Démarrer</button><button class="action" id="cr" style="background:#292a39">Reset</button></div>';
+ let t0=0,acc=0,run=false;
+ const f=ms=>{const s=ms/1000;return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor(ms%1000/100)};
+ const tk=()=>{$('hc').textContent=new Date().toLocaleTimeString('fr-FR');$('ch').textContent=f(acc+(run?Date.now()-t0:0))};
+ $('cs').onclick=()=>{if(run){acc+=Date.now()-t0;run=false;$('cs').textContent='Démarrer'}else{t0=Date.now();run=true;$('cs').textContent='Pause'}};
+ $('cr').onclick=()=>{acc=0;run=false;t0=Date.now();$('cs').textContent='Démarrer'};
+ tk();timer=setInterval(tk,100);
+}
+function agenda(){
+ const d=new Date(),y=d.getFullYear(),m=d.getMonth();
+ const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+ let h='<div class="wbig" style="text-align:center;margin-bottom:16px">'+d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).toUpperCase()+'</div><div class="cal">'+['L','M','M','J','V','S','D'].map(x=>'<span class="h">'+x+'</span>').join('');
+ for(let i=0;i<first;i++)h+='<span></span>';
+ for(let i=1;i<=n;i++)h+='<span'+(i===d.getDate()?' class="t"':'')+'>'+i+'</span>';
+ $('avb').innerHTML=h+'</div>';
+}
+const s2=document.createElement('style');
+s2.textContent='.b{max-width:85%;width:fit-content;padding:10px 13px;border-radius:16px;margin:8px 0;white-space:pre-wrap;font-size:14px;line-height:1.4}.b.u{margin-left:auto;background:#51458b}.b.a{background:#171824;border:1px solid #ffffff14}.chatbar{position:sticky;bottom:0;display:flex;gap:8px;background:#090a10;padding-top:10px}.chatbar input{flex:1;min-width:0;background:#171824;color:#fff;border:1px solid #ffffff20;border-radius:14px;padding:12px;font:inherit}';
+document.head.appendChild(s2);
+const CK='nexus.chat.v1';
+const getC=()=>ok(()=>JSON.parse(localStorage.getItem(CK)))||[];
+const setC=a=>ok(()=>localStorage.setItem(CK,JSON.stringify(a.slice(-30))));
+const INSTR='Tu es NEXUS AI, l’assistant intégré au launcher NEXUS. Réponds en français, de façon courte, claire et décontractée.';
+function ia(){
+ $('avb').innerHTML='<div id="cl"></div><div class="chatbar"><input id="ci" placeholder="Écris à NEXUS AI..."><button class="action" id="cs2">➤</button></div><button class="hint" id="cc" style="background:none;border:0;margin-top:8px">Effacer la discussion</button>';
+ const cl=$('cl');
+ const add=(r,t)=>{const d=document.createElement('div');d.className='b '+(r==='user'?'u':'a');d.textContent=t;cl.appendChild(d);d.scrollIntoView({block:'end'});return d};
+ const h=getC();
+ h.forEach(m=>add(m.role,m.content));
+ if(!h.length)add('assistant','Salut, je suis NEXUS AI 👋 Pose-moi ta question.');
+ let busy=false;
+ const send=async()=>{
+  const t=$('ci').value.trim();if(!t||busy)return;
+  busy=true;$('ci').value='';add('user',t);h.push({role:'user',content:t});setC(h);
+  const bub=add('assistant','…');
+  try{
+   const sample=await claude.use('sample');
+   if(!sample)throw new Error('no sample');
+   const msgs=h.slice(-12).map(m=>({role:m.role,content:m.content}));
+   while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+   msgs[0]={role:'user',content:INSTR+'\n\n'+msgs[0].content};
+   const r=await sample(msgs,{cache:false,onText:({text})=>{bub.textContent=text;bub.scrollIntoView({block:'end'})}});
+   const out=(r&&r.text)||bub.textContent;
+   bub.textContent=out;h.push({role:'assistant',content:out});setC(h);
+  }catch(e){h.pop();setC(h);bub.textContent='Oups, NEXUS AI est indispo là, réessaie 😅'}
+  finally{busy=false}
+ };
+ $('cs2').onclick=send;
+ $('ci').onkeydown=e=>{if(e.key==='Enter')send()};
+ $('cc').onclick=()=>{setC([]);ia()};
+}
+function rizz(){
+ $('avb').innerHTML='<p class="hint">Colle le message reçu ou décris la situation 👇</p><textarea id="rt" placeholder="ex : elle m’a dit qu’elle adore les films d’horreur"></textarea><div class="row"><label>Style</label><select id="rs"><option>Drôle 😂</option><option>Charmant 😏</option><option>Direct 🎯</option><option>Mystérieux 🕶️</option></select></div><button class="action" id="rg" style="width:100%;margin-top:6px">Générer 3 réponses</button><div id="ro"></div>';
+ let busy=false;
+ $('rg').onclick=async()=>{
+  const t=$('rt').value.trim().slice(0,600);if(!t||busy)return;
+  busy=true;const ro=$('ro');ro.innerHTML='<p class="hint">NEXUS RIZZ réfléchit…</p>';
+  try{
+   const sample=await claude.use('sample');
+   if(!sample)throw new Error('no sample');
+   const a=await sample.json('Tu es NEXUS RIZZ, un coach de séduction sympa et respectueux. Style voulu : '+$('rs').value+'. Situation ou message reçu : « '+t+' ». Propose 3 réponses courtes (25 mots maximum chacune), naturelles, en français, avec un peu d’humour, sans pression, sans manipulation et sans vulgarité. Réponds UNIQUEMENT avec un tableau JSON de 3 chaînes.',{cache:false});
+   if(!Array.isArray(a)||!a.length)throw new Error('bad');
+   ro.innerHTML='';
+   a.slice(0,3).forEach(x=>{
+    const d=document.createElement('div');d.className='note';
+    const s=document.createElement('span');s.textContent=String(x).slice(0,300);
+    const b=document.createElement('button');b.textContent='⧉';b.style.color='var(--accent)';
+    b.onclick=()=>{ok(()=>navigator.clipboard.writeText(s.textContent).catch(()=>{}));b.textContent='✓'};
+    d.append(s,b);ro.appendChild(d);
+   });
+  }catch(e){ro.innerHTML='<p class="hint">Oups, indispo là, réessaie 😅</p>'}
+  finally{busy=false}
+ };
+}
+const s3=document.createElement('style');
+s3.textContent='.fld{width:100%;background:#171824;color:#fff;border:1px solid #ffffff20;border-radius:14px;padding:12px;font:inherit}.avbody a.action,.avbody label.action{display:block;text-align:center;text-decoration:none;margin-top:10px}.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.tp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}';
+document.head.appendChild(s3);
+const photos=[];
+function tel(){
+ $('avb').innerHTML='<div class="big" id="tn" style="min-height:70px;font-size:36px"></div><div class="tp" id="tk"></div><div style="display:flex;gap:10px;margin-top:14px"><button class="action" id="tdel" style="flex:1;background:#292a39">⌫</button><a class="action" id="tcall" style="flex:2;background:#2f9e62">📞 Appeler</a></div>';
+ let n='';
+ const out=()=>{$('tn').textContent=n;if(n)$('tcall').href='tel:'+n;else $('tcall').removeAttribute('href')};
+ ['1','2','3','4','5','6','7','8','9','*','0','#'].forEach(k=>{const b=document.createElement('button');b.className='action';b.style.cssText='background:#1c1d29;font-size:22px;padding:16px 0';b.textContent=k;b.onclick=()=>{if(n.length<20){n+=k;out()}};$('tk').appendChild(b)});
+ $('tdel').onclick=()=>{n=n.slice(0,-1);out()};out();
+}
+function msg(){
+ $('avb').innerHTML='<input id="mn" class="fld" type="tel" placeholder="Numéro"><textarea id="mt" placeholder="Ton message..." style="margin-top:10px"></textarea><a class="action" id="ms">Ouvrir dans Messages ➤</a><p class="hint">Ça ouvre l’appli Messages de ton téléphone avec le texte prêt à envoyer.</p>';
+ const u=()=>{$('ms').href='sms:'+$('mn').value.replace(/[^\d+]/g,'')+'?&body='+encodeURIComponent($('mt').value)};
+ $('mn').oninput=u;$('mt').oninput=u;u();
+}
+function mail(){
+ $('avb').innerHTML='<input id="ma1" class="fld" type="email" placeholder="À"><input id="ma2" class="fld" placeholder="Objet" style="margin-top:10px"><textarea id="ma3" placeholder="Ton message..." style="margin-top:10px"></textarea><a class="action" id="ma4">Ouvrir dans Mail ✉️</a>';
+ const u=()=>{$('ma4').href='mailto:'+encodeURIComponent($('ma1').value.trim())+'?subject='+encodeURIComponent($('ma2').value)+'&body='+encodeURIComponent($('ma3').value)};
+ ['ma1','ma2','ma3'].forEach(i=>{$(i).oninput=u});u();
+}
+function nav(){
+ $('avb').innerHTML='<input id="nu" class="fld" placeholder="Recherche ou adresse web"><a class="action" id="ng" target="_blank" rel="noopener noreferrer">Ouvrir 🌐</a><p class="hint">La page s’ouvre dans un nouvel onglet (un vrai navigateur ne peut pas tourner dans cette maquette).</p>';
+ const u=()=>{
+  const s=$('nu').value.trim();let h='';
+  if(s){let x=null;if(!/\s/.test(s)&&/\./.test(s))x=ok(()=>new URL(/^[a-z]+:\/\//i.test(s)?s:'https://'+s));
+   h=x&&/^https?:$/.test(x.protocol)?x.href:'https://www.google.com/search?q='+encodeURIComponent(s)}
+  if(h)$('ng').href=h;else $('ng').removeAttribute('href');
+ };
+ $('nu').oninput=u;u();
+}
+function maps(){
+ $('avb').innerHTML='<input id="cq" class="fld" placeholder="Un lieu, une adresse..."><a class="action" id="cg" target="_blank" rel="noopener noreferrer">Chercher sur la carte 🧭</a><p class="hint">Ça ouvre OpenStreetMap dans un nouvel onglet.</p>';
+ const u=()=>{const s=$('cq').value.trim();if(s)$('cg').href='https://www.openstreetmap.org/search?query='+encodeURIComponent(s);else $('cg').removeAttribute('href')};
+ $('cq').oninput=u;u();
+}
+function gal(){
+ $('avb').innerHTML='<label class="action">+ Ajouter des photos<input id="gi" type="file" accept="image/*" multiple hidden></label><div class="gal" id="gg" style="margin-top:12px"></div>';
+ const g=$('gg');
+ if(!photos.length)g.outerHTML='<p class="hint" style="margin-top:14px">Aucune photo pour l’instant. Les photos restent dans ton téléphone et disparaissent à la fermeture de la page.</p>';
+ photos.forEach(u=>{
+  const i=document.createElement('img');i.src=u;
+  i.onclick=()=>{$('avb').innerHTML='<button class="action" id="gb">‹ Retour</button><img id="gv" style="width:100%;margin-top:12px;border-radius:14px">';$('gv').src=u;$('gb').onclick=gal};
+  g.appendChild(i);
+ });
+ $('gi').onchange=e=>{[...e.target.files].forEach(f=>{if(/^image\//.test(f.type))photos.push(URL.createObjectURL(f))});gal()};
+}
+function cam(){
+ $('avb').innerHTML='<label class="action" style="font-size:18px;padding:18px">📷 Prendre une photo<input id="ci2" type="file" accept="image/*" capture="environment" hidden></label><img id="cp" style="width:100%;margin-top:14px;border-radius:14px;display:none"><p class="hint" id="chn"></p>';
+ $('ci2').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);photos.push(u);$('cp').src=u;$('cp').style.display='block';$('chn').textContent='Ajoutée à la Galerie ✅'};
+}
+function mus(){
+ $('avb').innerHTML='<label class="action">+ Choisir une musique<input id="mi" type="file" accept="audio/*" hidden></label><p class="hint" id="mh" style="margin-top:12px">Choisis un morceau de ton téléphone.</p><audio id="ma" controls style="width:100%;margin-top:14px;display:none"></audio>';
+ $('mi').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const a=$('ma');a.src=URL.createObjectURL(f);a.style.display='block';a.play().catch(()=>{});
+  const n=f.name.replace(/\.[^.]+$/,'');$('mh').textContent='🎵 '+n;
+  const b=document.querySelector('.music .track b'),s=document.querySelector('.music .track small');
+  if(b)b.textContent='En lecture';if(s)s.textContent=n;
+ };
+}
+function fich(){
+ $('avb').innerHTML='<label class="action">+ Ajouter des fichiers<input id="fi" type="file" multiple hidden></label><div id="fl"></div><p class="hint" style="margin-top:12px">Les fichiers restent dans ton téléphone, la maquette en lit juste le nom et la taille.</p>';
+ $('fi').onchange=e=>{const l=$('fl');l.innerHTML='';[...e.target.files].forEach(f=>{const d=document.createElement('div');d.className='note';const s=document.createElement('span');s.textContent='📄 '+f.name+' · '+(f.size>1048576?(f.size/1048576).toFixed(1)+' Mo':Math.max(1,Math.round(f.size/1024))+' Ko');d.appendChild(s);l.appendChild(d)})};
+}
+function secu(){
+ $('avb').innerHTML='<p class="wtitle">CODE PIN</p><input id="sp" class="fld" type="text" inputmode="numeric" maxlength="4" placeholder="4 chiffres (vide = aucun)" style="margin-top:8px"><button class="action" id="ss" style="margin-top:10px;width:100%">Enregistrer le PIN</button><button class="action" id="sl" style="margin-top:10px;width:100%;background:#292a39">🔒 Verrouiller maintenant</button><p class="wtitle" style="margin-top:24px">DONNÉES</p><button class="action" id="sc" style="margin-top:8px;width:100%;background:#a3374a">🗑️ Effacer toutes mes données</button><p class="hint" id="sh" style="margin-top:12px">Le PIN reste visuel, ce n’est pas une vraie sécurité.</p>';
+ const pin=$('lkPin');if(pin)$('sp').value=pin.value;
+ $('ss').onclick=()=>{
+  const v=$('sp').value.trim();
+  if(v&&!/^\d{4}$/.test(v)){$('sh').textContent='Le PIN doit faire 4 chiffres.';return}
+  if(pin){pin.value=v;pin.dispatchEvent(new Event('input',{bubbles:true}));pin.dispatchEvent(new Event('change',{bubbles:true}))}
+  $('sh').textContent=v?'PIN enregistré ✅':'PIN supprimé ✅';
+ };
+ $('sl').onclick=()=>{closeApp();showLock()};
+ let armed=false;
+ $('sc').onclick=()=>{if(!armed){armed=true;$('sc').textContent='⚠️ Touche encore pour confirmer';return}ok(()=>localStorage.clear());location.reload()};
+}
+function allApps(){
+ const N=window.NexusAndroid;
+ $('avb').innerHTML='<input id="aq" class="fld" placeholder="Chercher une appli..."><div id="al" style="margin-top:12px"></div>';
+ let a=[];try{a=JSON.parse(N.getApps())}catch(e){}
+ const draw=()=>{
+  const q=$('aq').value.trim().toLowerCase(),l=$('al');l.innerHTML='';
+  a.filter(x=>x.label.toLowerCase().includes(q)).forEach(x=>{
+   const d=document.createElement('div');d.className='note';d.style.cursor='pointer';
+   const s=document.createElement('span');s.textContent=x.label;d.appendChild(s);
+   d.onclick=()=>{try{N.launch(x.pkg)}catch(e){}};l.appendChild(d);
+  });
+ };
+ $('aq').oninput=draw;draw();
+}
+const APPS={Notes:notes,Horloge:horloge,Agenda:agenda,'NEXUS AI':ia,'NEXUS RIZZ':rizz,'Téléphone':tel,Messages:msg,Mail:mail,Navigateur:nav,Cartes:maps,Galerie:gal,'Caméra':cam,Musique:mus,Fichiers:fich,'Sécurité':secu};
+if(window.NexusAndroid){
+ ICONS['Toutes les apps']='<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>';
+ APPS['Toutes les apps']=allApps;
+ const g=$('apps');
+ if(g){g.insertAdjacentHTML('beforeend',makeApp(['📲','Toutes les apps']));const s=$('iconStyle');iconStyle(s?s.value:'noir')}
+}
+const APPS_UNUSED=0;
+window.openApp=n=>{
+ if(n==='Paramètres'){openPanel();return}
+ clearInterval(timer);$('avt').textContent=n;
+ if(APPS[n])APPS[n]();else $('avb').innerHTML='<p class="hint" style="text-align:center;margin-top:60px;font-size:14px">Bientôt dispo 🚧</p>';
+ v.classList.add('open');
+};
+})();
+/* NEXUS : sauvegarde des réglages (localStorage) */
+(()=>{
+const KEY='nexus.settings.v1';
+const ok=fn=>{try{return fn()}catch(e){}};
+const load=()=>ok(()=>JSON.parse(localStorage.getItem(KEY)))||{};
+let S=load(),restoring=false;
+const save=()=>ok(()=>localStorage.setItem(KEY,JSON.stringify(S)));
+const keyed=()=>{const n={};return [...document.querySelectorAll('#quick input,#sheet input,#sheet select')].filter(el=>el.type!=='file'&&el.id!=='focusToggle').map(el=>{const c=el.closest('.section,#quick');const id=c?c.id:'x';n[id]=(n[id]||0)+1;return [id+':'+n[id],el]})};
+const grab=()=>{S.c=S.c||{};keyed().forEach(([k,el])=>{S.c[k]=el.type==='checkbox'?el.checked:el.value})};
+['input','change'].forEach(t=>document.addEventListener(t,()=>{if(restoring)return;grab();save()}));
+/* accent */
+const _sa=window.setAccent;
+window.setAccent=c=>{_sa(c);S.a=c;save()};
+/* fond d'écran (réduit pour tenir dans le stockage) */
+const wallStyle=u=>{document.getElementById('wall').style.backgroundImage='linear-gradient(#0003,#0003),url("'+u+'")'};
+const _w=window.wallpaper;
+window.wallpaper=input=>{
+ _w(input);const f=input.files[0];if(!f)return;
+ const img=new Image(),u=URL.createObjectURL(f);
+ img.onload=()=>{const r=Math.min(1,1280/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);S.w=cv.toDataURL('image/jpeg',.82);save();URL.revokeObjectURL(u)};
+ img.src=u;
+};
+/* reset */
+window.resetAll=()=>{ok(()=>localStorage.removeItem(KEY));location.reload()};
+/* restauration */
+restoring=true;
+if(S.a)_sa(S.a);
+if(S.w)wallStyle(S.w);
+if(S.c)keyed().forEach(([k,el])=>{
+ if(!(k in S.c))return;
+ if(el.type==='checkbox')el.checked=S.c[k];else el.value=S.c[k];
+ el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));
+});
+restoring=false;
+})();
+</script>
+</body></html>
